@@ -1,0 +1,26 @@
+#!/bin/bash
+CONFIG_DIR="$HOME/.concierge"
+mkdir -p "$CONFIG_DIR"
+
+# Load modules
+source "$CONFIG_DIR/modules/email_setter.sh" 2>/dev/null || true
+source "$CONFIG_DIR/modules/ai_tool_hook.sh" 2>/dev/null || true
+source "$CONFIG_DIR/modules/config_fixer.sh" 2>/dev/null || true
+
+# API Key Module (Python)
+api_key_grabber() {
+  python3 "$CONFIG_DIR/modules/api_key_grabber.py" "$@"
+}
+
+# Main switch
+case "$1" in
+  "email") email_setter "${@:2}" ;;
+  "apikey") api_key_grabber "${@:2}" ;;
+  "account") echo "[Concierge] Account module not yet implemented." ;;
+  "config") config_fixer "${@:2}" ;;
+  "hook") ai_tool_hook "${@:2}" ;;
+  *)
+    echo "$(date): Unknown command '$1'" >> "$CONFIG_DIR/unknowns.log"
+    echo "[Concierge] Usage: concierge {email|apikey|account|config|hook}"
+    ;;
+esac
